@@ -1,21 +1,34 @@
 'use client';
-import { GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut, User as FirebaseUser } from 'firebase/auth';
+import { 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword, 
+  signOut as firebaseSignOut, 
+  User as FirebaseUser 
+} from 'firebase/auth';
 import { auth, db } from './firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { User, UserRole } from './users';
 
-
-const provider = new GoogleAuthProvider();
-
-export const signInWithGoogle = async (): Promise<FirebaseUser> => {
+export const signUpWithEmail = async (email: string, password: string): Promise<FirebaseUser> => {
   try {
-    const result = await signInWithPopup(auth, provider);
+    const result = await createUserWithEmailAndPassword(auth, email, password);
     return result.user;
   } catch (error) {
-    console.error("Error signing in with Google: ", error);
+    console.error("Error signing up with email: ", error);
     throw error;
   }
 };
+
+export const signInWithEmail = async (email: string, password: string): Promise<FirebaseUser> => {
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    return result.user;
+  } catch (error) {
+    console.error("Error signing in with email: ", error);
+    throw error;
+  }
+};
+
 
 export const signOut = async () => {
   try {
@@ -33,7 +46,7 @@ export const createUserProfile = async (user: FirebaseUser, role: UserRole): Pro
   const userProfile: User = {
     uid: user.uid,
     email: user.email,
-    displayName: user.displayName,
+    displayName: user.displayName || user.email, // Use email as display name if not available
     photoURL: user.photoURL,
     role: role,
   };

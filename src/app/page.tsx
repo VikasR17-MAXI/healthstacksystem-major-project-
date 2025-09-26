@@ -1,8 +1,6 @@
 'use client';
-import { AuthButton } from "@/components/auth-button";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/use-auth";
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, Briefcase, Calendar, LucideStethoscope } from "lucide-react";
 import Image from "next/image";
@@ -10,7 +8,6 @@ import Link from "next/link";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
-  const { user, loading } = useAuth();
 
   return (
     <>
@@ -36,18 +33,11 @@ export default function Home() {
                 Get AI-powered insights into your symptoms, personalized recommendations, and help scheduling appointments.
               </p>
               <div className="flex justify-center">
-                {!loading && !user && (
-                  <div className="flex gap-4">
-                     <AuthButton />
-                  </div>
-                )}
-                 {!loading && user && (
-                  <Button asChild size="lg">
-                    <Link href="/symptom-checker">
-                      Get Started <ArrowRight className="ml-2" />
-                    </Link>
-                  </Button>
-                )}
+                <Button asChild size="lg">
+                  <Link href="/symptom-checker">
+                    Get Started <ArrowRight className="ml-2" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>

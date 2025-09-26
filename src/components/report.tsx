@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { HealthAnalysis } from "@/lib/actions";
@@ -19,9 +20,9 @@ interface ReportProps {
 }
 
 const dummyProviders = [
-  { name: 'Dr. Priya Sharma', specialty: 'General Practice', location: 'Apollo Hospital, Delhi', lat: 28.6139, lng: 77.2090 },
-  { name: 'Dr. Rohan Mehra', specialty: 'Cardiology', location: 'Fortis Escorts, Jaipur', lat: 26.9124, lng: 75.7873 },
-  { name: 'Dr. Anjali Desai', specialty: 'Pediatrics', location: 'Max Healthcare, Mumbai', lat: 19.0760, lng: 72.8777 },
+    { name: 'Dr. Priya Sharma', specialty: 'General Practice', location: 'Apollo Hospital, Delhi', lat: 28.6139, lng: 77.2090 },
+    { name: 'Dr. Rohan Mehra', specialty: 'Cardiology', location: 'Fortis Escorts, Jaipur', lat: 26.9124, lng: 75.7873 },
+    { name: 'Dr. Anjali Desai', specialty: 'Pediatrics', location: 'Max Healthcare, Mumbai', lat: 19.0760, lng: 72.8777 },
 ];
 
 export function Report({ analysis, onReset }: ReportProps) {
@@ -58,22 +59,15 @@ export function Report({ analysis, onReset }: ReportProps) {
   const handleDownload = () => {
     const reportElement = reportRef.current;
     if (reportElement) {
-        // Temporarily show map for PDF generation if an appointment is scheduled
-        const mapElement = reportElement.querySelector('#map-container') as HTMLElement | null;
-        const wasMapHidden = mapElement?.classList.contains('print:hidden');
-        if (wasMapHidden) {
-            mapElement?.classList.remove('print:hidden');
-        }
-
         html2canvas(reportElement, {
             scale: 2,
             useCORS: true,
             onclone: (document) => {
-                // Ensure fonts are loaded in the cloned document for canvas
                 const fontLink = document.createElement('link');
-                fontLink.href = "https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap";
+                fontLink.href = "https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap";
                 fontLink.rel = "stylesheet";
                 document.head.appendChild(fontLink);
+                document.body.style.fontFamily = "'Roboto', sans-serif";
             }
         }).then((canvas) => {
             const imgData = canvas.toDataURL('image/png');
@@ -84,11 +78,6 @@ export function Report({ analysis, onReset }: ReportProps) {
             pdf.setFont('Helvetica', 'normal');
             pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
             pdf.save("health-report.pdf");
-
-            // Restore map visibility if it was changed
-            if (wasMapHidden) {
-                mapElement?.classList.add('print:hidden');
-            }
         });
     }
   }
@@ -97,13 +86,13 @@ export function Report({ analysis, onReset }: ReportProps) {
 
   return (
     <div className="space-y-8 animate-fade-in">
-        <div ref={reportRef} className="p-4 bg-card rounded-lg shadow-inner">
-            <div className="flex justify-between items-center mb-6">
-                <div className="flex items-center gap-3">
-                    <Logo className="h-10 w-10 text-primary" />
+        <div ref={reportRef} className="p-8 bg-card rounded-lg shadow-2xl font-sans">
+            <div className="flex justify-between items-center mb-8 border-b pb-4 border-border">
+                <div className="flex items-center gap-4">
+                    <Logo className="h-12 w-12 text-primary" />
                     <div>
-                        <h2 className="text-3xl font-bold font-headline tracking-tight">Your Health Analysis</h2>
-                        <p className="text-muted-foreground">Generated on {new Date().toLocaleDateString()}</p>
+                        <h2 className="text-4xl font-bold tracking-tight text-foreground">Your Health Analysis</h2>
+                        <p className="text-muted-foreground text-sm">Generated on {new Date().toLocaleDateString()}</p>
                     </div>
                 </div>
                 <div className="print:hidden">
@@ -114,66 +103,66 @@ export function Report({ analysis, onReset }: ReportProps) {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                <Card className="md:col-span-2 lg:col-span-1">
+                <Card className="border-border">
                 <CardHeader className="flex flex-row items-center gap-4">
                     <ClipboardCheck className="h-8 w-8 text-primary" />
                     <div>
-                    <CardTitle className="font-headline">Preliminary Report</CardTitle>
-                    <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                    <CardTitle>Preliminary Report</CardTitle>
+                    <CardDescription className="flex items-center gap-1.5 text-xs"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-sm text-foreground/80">{analysis.report}</p>
+                    <p className="text-sm text-foreground/90">{analysis.report}</p>
                 </CardContent>
                 </Card>
-                <Card>
+                <Card className="border-border">
                 <CardHeader className="flex flex-row items-center gap-4">
                     <Activity className="h-8 w-8 text-primary" />
                     <div>
-                    <CardTitle className="font-headline">Possible Conditions</CardTitle>
-                    <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                    <CardTitle>Possible Conditions</CardTitle>
+                    <CardDescription className="flex items-center gap-1.5 text-xs"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-sm text-foreground/80">{analysis.possibleConditions}</p>
+                    <p className="text-sm text-foreground/90">{analysis.possibleConditions}</p>
                 </CardContent>
                 </Card>
-                <Card>
+                <Card className="border-border">
                 <CardHeader className="flex flex-row items-center gap-4">
                     <Forward className="h-8 w-8 text-primary" />
                     <div>
-                    <CardTitle className="font-headline">Next Steps</CardTitle>
-                    <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                    <CardTitle>Next Steps</CardTitle>
+                    <CardDescription className="flex items-center gap-1.5 text-xs"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-sm text-foreground/80">{analysis.nextSteps}</p>
+                    <p className="text-sm text-foreground/90">{analysis.nextSteps}</p>
                 </CardContent>
                 </Card>
             </div>
             
             <div className="grid gap-8 md:grid-cols-2 mb-6">
-                <Card>
+                <Card className="border-border">
                     <CardHeader className="flex flex-row items-center gap-4">
                         <Salad className="h-8 w-8 text-primary" />
                         <div>
-                            <CardTitle className="font-headline">Personalized Recommendations</CardTitle>
-                            <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                            <CardTitle>Personalized Recommendations</CardTitle>
+                            <CardDescription className="flex items-center gap-1.5 text-xs"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
                         </div>
                     </CardHeader>
-                    <CardContent className="whitespace-pre-line text-sm text-foreground/80">
+                    <CardContent className="whitespace-pre-line text-sm text-foreground/90">
                     {analysis.recommendations}
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="border-border">
                     <CardHeader className="flex flex-row items-center gap-4">
                         <Shield className="h-8 w-8 text-primary" />
                         <div>
-                            <CardTitle className="font-headline">Precautions</CardTitle>
-                            <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                            <CardTitle>Precautions</CardTitle>
+                            <CardDescription className="flex items-center gap-1.5 text-xs"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
                         </div>
                     </CardHeader>
-                    <CardContent className="whitespace-pre-line text-sm text-foreground/80">
+                    <CardContent className="whitespace-pre-line text-sm text-foreground/90">
                         {analysis.precautions}
                     </CardContent>
                 </Card>
@@ -181,9 +170,9 @@ export function Report({ analysis, onReset }: ReportProps) {
 
             {scheduledAppointment && appointmentProvider && (
                 <div id="map-container">
-                    <Card>
+                    <Card className="border-border">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2 font-headline"><MapPin /> Appointment Details</CardTitle>
+                            <CardTitle className="flex items-center gap-2"><MapPin /> Appointment Details</CardTitle>
                             <CardDescription>
                                 Your appointment with {scheduledAppointment.providerName} is confirmed for {scheduledAppointment.date.toLocaleString()}.
                             </CardDescription>
@@ -196,7 +185,7 @@ export function Report({ analysis, onReset }: ReportProps) {
             )}
       </div>
 
-      <div className="flex justify-center mt-4 print:hidden">
+      <div className="flex justify-center mt-6 print:hidden">
           <Button onClick={onReset} variant="outline">
               <RefreshCw className="mr-2 h-4 w-4" /> Start Over
           </Button>
@@ -205,15 +194,15 @@ export function Report({ analysis, onReset }: ReportProps) {
       <div className="grid gap-8 md:grid-cols-2 print:hidden mt-8">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-headline"><CalendarPlus /> Schedule an Appointment</CardTitle>
+            <CardTitle className="flex items-center gap-2"><CalendarPlus /> Schedule an Appointment</CardTitle>
             <CardDescription>Based on your report, we suggest these specialists.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {dummyProviders.map((provider) => (
-              <div key={provider.name} className="flex items-center justify-between p-2 rounded-md bg-background">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-muted rounded-full">
-                    <User className="h-5 w-5 text-muted-foreground" />
+              <div key={provider.name} className="flex items-center justify-between p-3 rounded-lg bg-background hover:bg-muted/50 transition-colors">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-muted rounded-full">
+                    <User className="h-6 w-6 text-muted-foreground" />
                   </div>
                   <div>
                     <p className="font-semibold">{provider.name}</p>
@@ -228,16 +217,16 @@ export function Report({ analysis, onReset }: ReportProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-headline"><BellRing /> Set Reminders</CardTitle>
+            <CardTitle className="flex items-center gap-2"><BellRing /> Set Reminders</CardTitle>
             <CardDescription>Stay on track with your health plan.</CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-3 rounded-lg bg-background">
-              <Label htmlFor="medication-reminder" className="font-semibold">Medication Reminders</Label>
+              <Label htmlFor="medication-reminder" className="font-semibold flex items-center gap-2">Medication Reminders</Label>
               <Switch id="medication-reminder" onCheckedChange={(c) => handleReminderToggle('Medication', c)} />
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-background">
-              <Label htmlFor="diet-reminder" className="font-semibold">Diet Reminders</Label>
+              <Label htmlFor="diet-reminder" className="font-semibold flex items-center gap-2">Diet Reminders</Label>
               <Switch id="diet-reminder" onCheckedChange={(c) => handleReminderToggle('Diet', c)} />
             </div>
           </CardContent>

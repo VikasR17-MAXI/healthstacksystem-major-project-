@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Activity, BellRing, CalendarPlus, ClipboardCheck, Forward, RefreshCw, Salad, Sparkles, User } from "lucide-react";
+import { Activity, BellRing, CalendarPlus, ClipboardCheck, Forward, RefreshCw, Salad, Shield, Sparkles, User, Download } from "lucide-react";
 import { Label } from "./ui/label";
 
 interface ReportProps {
@@ -14,9 +14,9 @@ interface ReportProps {
 }
 
 const dummyProviders = [
-  { name: 'Dr. Ada Lovelace', specialty: 'General Practice' },
-  { name: 'Dr. Alan Turing', specialty: 'Cardiology' },
-  { name: 'Dr. Grace Hopper', specialty: 'Pediatrics' },
+  { name: 'Dr. Priya Sharma', specialty: 'General Practice' },
+  { name: 'Dr. Rohan Mehra', specialty: 'Cardiology' },
+  { name: 'Dr. Anjali Desai', specialty: 'Pediatrics' },
 ];
 
 export function Report({ analysis, onReset }: ReportProps) {
@@ -35,14 +35,29 @@ export function Report({ analysis, onReset }: ReportProps) {
       description: `You will ${enabled ? 'now' : 'no longer'} receive ${reminderType.toLowerCase()} reminders.`,
     });
   };
+  
+  const handleDownload = () => {
+    toast({
+        title: "Download Not Implemented",
+        description: "This feature is coming soon!",
+    });
+  }
 
   return (
     <div className="space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-3xl font-bold font-headline tracking-tight">Your Health Analysis</h2>
-        <Button onClick={onReset} variant="outline">
-          <RefreshCw className="mr-2 h-4 w-4" /> Start Over
-        </Button>
+        <div>
+            <h2 className="text-3xl font-bold font-headline tracking-tight">Your Health Analysis</h2>
+            <p className="text-muted-foreground">Generated on {new Date().toLocaleDateString()}</p>
+        </div>
+        <div className="flex gap-2">
+            <Button onClick={handleDownload} variant="outline">
+                <Download className="mr-2 h-4 w-4" /> Download
+            </Button>
+            <Button onClick={onReset} variant="outline">
+                <RefreshCw className="mr-2 h-4 w-4" /> Start Over
+            </Button>
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -83,19 +98,33 @@ export function Report({ analysis, onReset }: ReportProps) {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center gap-4">
-          <Salad className="h-8 w-8 text-primary" />
-          <div>
-            <CardTitle className="font-headline">Personalized Recommendations</CardTitle>
-            <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent className="whitespace-pre-line text-sm text-foreground/80">
-          {analysis.recommendations}
-        </CardContent>
-      </Card>
+      
+      <div className="grid gap-8 md:grid-cols-2">
+        <Card>
+            <CardHeader className="flex flex-row items-center gap-4">
+                <Salad className="h-8 w-8 text-primary" />
+                <div>
+                    <CardTitle className="font-headline">Personalized Recommendations</CardTitle>
+                    <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                </div>
+            </CardHeader>
+            <CardContent className="whitespace-pre-line text-sm text-foreground/80">
+            {analysis.recommendations}
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center gap-4">
+                <Shield className="h-8 w-8 text-primary" />
+                <div>
+                    <CardTitle className="font-headline">Precautions</CardTitle>
+                    <CardDescription className="flex items-center gap-1.5"><Sparkles className="h-3 w-3 text-primary" /> AI Generated</CardDescription>
+                </div>
+            </CardHeader>
+            <CardContent className="whitespace-pre-line text-sm text-foreground/80">
+                {analysis.precautions}
+            </CardContent>
+        </Card>
+      </div>
       
       <div className="grid gap-8 md:grid-cols-2">
         <Card>

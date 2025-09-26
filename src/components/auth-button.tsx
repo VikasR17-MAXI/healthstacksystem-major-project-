@@ -2,17 +2,18 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from './ui/button';
-import { LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { LogIn, LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { signOut } from '@/lib/auth';
 import Link from 'next/link';
+import { Skeleton } from './ui/skeleton';
 
 export function AuthButton() {
   const { user, firebaseUser, loading } = useAuth();
 
   if (loading) {
-    return <div className="w-8 h-8 bg-muted rounded-full animate-pulse" />;
+    return <Skeleton className="h-8 w-20" />;
   }
 
   if (firebaseUser) {

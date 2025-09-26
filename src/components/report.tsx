@@ -7,6 +7,9 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Activity, BellRing, CalendarPlus, ClipboardCheck, Forward, RefreshCw, Salad, Shield, Sparkles, User, Download } from "lucide-react";
 import { Label } from "./ui/label";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import { useRef } from "react";
 
 interface ReportProps {
   analysis: HealthAnalysis;
@@ -14,19 +17,22 @@ interface ReportProps {
 }
 
 const dummyProviders = [
-  { name: 'Dr. Priya Sharma', specialty: 'General Practice' },
-  { name: 'Dr. Rohan Mehra', specialty: 'Cardiology' },
-  { name: 'Dr. Anjali Desai', specialty: 'Pediatrics' },
+  { name: 'Dr. Priya Sharma', specialty: 'General Practice', location: 'Apollo Hospital, Delhi' },
+  { name: 'Dr. Rohan Mehra', specialty: 'Cardiology', location: 'Fortis Escorts, Jaipur' },
+  { name: 'Dr. Anjali Desai', specialty: 'Pediatrics', location: 'Max Healthcare, Mumbai' },
 ];
 
 export function Report({ analysis, onReset }: ReportProps) {
   const { toast } = useToast();
+  const reportRef = useRef<HTMLDivElement>(null);
 
-  const handleSchedule = (providerName: string) => {
+  const handleSchedule = (providerName: string, location: string) => {
     toast({
       title: "Appointment Scheduled",
       description: `Your appointment with ${providerName} has been confirmed.`,
     });
+    // In a real app, you would navigate to a map view here.
+    alert(`Showing directions to ${location}`);
   };
 
   const handleReminderToggle = (reminderType: string, enabled: boolean) => {
@@ -37,22 +43,28 @@ export function Report({ analysis, onReset }: ReportProps) {
   };
   
   const handleDownload = () => {
-    toast({
-        title: "Download Not Implemented",
-        description: "This feature is coming soon!",
-    });
+    if (reportRef.current) {
+      html2canvas(reportRef.current, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save("health-report.pdf");
+      });
+    }
   }
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 animate-fade-in" ref={reportRef}>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
             <h2 className="text-3xl font-bold font-headline tracking-tight">Your Health Analysis</h2>
             <p className="text-muted-foreground">Generated on {new Date().toLocaleDateString()}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 print:hidden">
             <Button onClick={handleDownload} variant="outline">
-                <Download className="mr-2 h-4 w-4" /> Download
+                <Download className="mr-2 h-4 w-4" /> Download PDF
             </Button>
             <Button onClick={onReset} variant="outline">
                 <RefreshCw className="mr-2 h-4 w-4" /> Start Over
@@ -126,7 +138,7 @@ export function Report({ analysis, onReset }: ReportProps) {
         </Card>
       </div>
       
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-8 md:grid-cols-2 print:hidden">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-headline"><CalendarPlus /> Schedule an Appointment</CardTitle>
@@ -142,9 +154,10 @@ export function Report({ analysis, onReset }: ReportProps) {
                   <div>
                     <p className="font-semibold">{provider.name}</p>
                     <p className="text-sm text-muted-foreground">{provider.specialty}</p>
+                    <p className="text-xs text-muted-foreground">{provider.location}</p>
                   </div>
                 </div>
-                <Button size="sm" onClick={() => handleSchedule(provider.name)}>Schedule</Button>
+                <Button size="sm" onClick={() => handleSchedule(provider.name, provider.location)}>Schedule</Button>
               </div>
             ))}
           </CardContent>

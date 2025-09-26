@@ -20,6 +20,8 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
 export const signOut = async () => {
   try {
     await firebaseSignOut(auth);
+    // Redirect to home page after sign out
+    window.location.href = '/';
   } catch (error)
 {
     console.error("Error signing out: ", error);

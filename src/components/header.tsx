@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/icons/logo";
-import { AuthButton } from "./auth-button";
+import { Button } from "./ui/button";
+import { ArrowRight } from "lucide-react";
 
 export function Header() {
   return (
@@ -10,7 +11,11 @@ export function Header() {
         <span className="ml-3 text-2xl font-bold font-headline">HealthFriend</span>
       </Link>
       <div className="ml-auto">
-        <AuthButton />
+        <Button asChild>
+          <Link href="/symptom-checker">
+            Get Started <ArrowRight className="ml-2" />
+          </Link>
+        </Button>
       </div>
     </header>
   );

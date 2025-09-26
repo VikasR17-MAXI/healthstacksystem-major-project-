@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { getHealthAnalysis, type HealthAnalysis } from "@/lib/actions";
-import { Loader2, Sparkles, LucideStethoscope } from "lucide-react";
+import { getHealthAnalysis, type HealthAnalysis, speechToText } from "@/lib/actions";
+import { Loader2, Sparkles, LucideStethoscope, Mic, MicOff } from "lucide-react";
 import { Report } from "@/components/report";
 
 export default function SymptomCheckerPage() {
@@ -15,6 +15,11 @@ export default function SymptomCheckerPage() {
   const [symptoms, setSymptoms] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<HealthAnalysis | null>(null);
+
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+
 
   const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,6 +47,54 @@ export default function SymptomCheckerPage() {
     }
   };
 
+  const startRecording = async () => {
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorderRef.current = new MediaRecorder(stream);
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        audioChunksRef.current.push(event.data);
+      };
+      mediaRecorderRef.current.onstop = handleStopRecording;
+      audioChunksRef.current = [];
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+      toast({ title: "Voice input started", description: "Please describe your symptoms." });
+    } catch (error) {
+      console.error("Error starting recording:", error);
+      toast({ title: "Microphone Error", description: "Could not access microphone.", variant: "destructive" });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+      setIsRecording(false);
+      toast({ title: "Voice input stopped", description: "Processing your speech..." });
+    }
+  };
+
+  const handleStopRecording = async () => {
+    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+    const reader = new FileReader();
+    reader.readAsDataURL(audioBlob);
+    reader.onloadend = async () => {
+      const base64Audio = reader.result as string;
+      try {
+        const { text } = await speechToText({ audio: base64Audio });
+        setSymptoms(text);
+        toast({ title: "Voice Input Successful", description: "Your symptoms have been transcribed." });
+      } catch (error) {
+        console.error("Speech-to-text error:", error);
+        toast({ title: "Voice Error", description: "Could not process your speech. Please try again.", variant: "destructive" });
+      }
+    };
+  };
+
   const handleReset = () => {
     setSymptoms('');
     setAnalysisResult(null);
@@ -60,20 +113,32 @@ export default function SymptomCheckerPage() {
                 <LucideStethoscope className="h-10 w-10" />
               </div>
               <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">Symptom Checker</h1>
-              <p className="text-muted-foreground mb-8">Please describe your symptoms in detail below.</p>
+              <p className="text-muted-foreground mb-8">Please describe your symptoms in detail below. You can type or use the microphone.</p>
               
               <form onSubmit={handleFormSubmit} className="space-y-4 max-w-xl mx-auto">
                 <div className="grid w-full gap-2">
                   <Label htmlFor="symptoms" className="sr-only">Your symptoms</Label>
-                  <Textarea
-                    id="symptoms"
-                    placeholder="e.g., I've had a persistent headache and slight fever for the last 2 days..."
-                    rows={5}
-                    value={symptoms}
-                    onChange={(e) => setSymptoms(e.target.value)}
-                    disabled={isLoading}
-                    className="text-base"
-                  />
+                  <div className="relative">
+                    <Textarea
+                      id="symptoms"
+                      placeholder="e.g., I've had a persistent headache and slight fever for the last 2 days..."
+                      rows={5}
+                      value={symptoms}
+                      onChange={(e) => setSymptoms(e.target.value)}
+                      disabled={isLoading}
+                      className="text-base pr-12"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="icon" 
+                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8" 
+                      onClick={startRecording}
+                      title={isRecording ? "Stop recording" : "Start recording"}
+                    >
+                      {isRecording ? <MicOff className="text-red-500" /> : <Mic />}
+                    </Button>
+                  </div>
                 </div>
                 <Button type="submit" size="lg" disabled={isLoading} className="w-full">
                   {isLoading ? (

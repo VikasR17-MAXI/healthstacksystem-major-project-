@@ -5,7 +5,6 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, Briefcase, Calendar, LucideStethoscope } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { AuthButton } from "@/components/auth-button";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
